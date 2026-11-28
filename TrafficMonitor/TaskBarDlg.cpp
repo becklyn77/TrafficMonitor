@@ -720,6 +720,22 @@ CString CTaskBarDlg::GetMouseTipsInfo()
         temp.Format(_T("\r\n%s: %d %%"), CCommon::LoadText(IDS_HDD_USAGE), theApp.m_hdd_usage);
         tip_info += temp;
     }
+    //磁盘读写速度（PDH不可用时不显示，避免出现无意义的0）
+    if (CTrafficMonitorDlg::Instance()->GetPdhDiskSpeedHelper().IsAvailable())
+    {
+        if (!IsItemShow(TDI_DISK_READ))
+        {
+            temp.Format(_T("\r\n%s: %s/s"), CCommon::LoadText(IDS_DISK_READ),
+                        CCommon::DataSizeToString(theApp.m_disk_read_speed, theApp.m_taskbar_data, true));
+            tip_info += temp;
+        }
+        if (!IsItemShow(TDI_DISK_WRITE))
+        {
+            temp.Format(_T("\r\n%s: %s/s"), CCommon::LoadText(IDS_DISK_WRITE),
+                        CCommon::DataSizeToString(theApp.m_disk_write_speed, theApp.m_taskbar_data, true));
+            tip_info += temp;
+        }
+    }
 
     //添加插件项目的鼠标提示
     tip_info += theApp.GetPlauginTooltipInfo().c_str();

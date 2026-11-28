@@ -79,6 +79,8 @@ CString CommonDisplayItem::GetItemName() const
         case TDI_HDD_USAGE: return CCommon::LoadText(IDS_HDD_USAGE);
         case TDI_CPU_FREQ: return CCommon::LoadText(IDS_CPU_FREQ);
         case TDI_TODAY_TRAFFIC: return CCommon::LoadText(IDS_TRAFFIC_USED);
+        case TDI_DISK_READ: return CCommon::LoadText(IDS_DISK_READ);
+        case TDI_DISK_WRITE: return CCommon::LoadText(IDS_DISK_WRITE);
         default:
             ASSERT(false);
             break;
@@ -144,6 +146,18 @@ std::wstring CommonDisplayItem::DefaultString(bool is_main_window) const
         case TDI_HDD_USAGE:
             default_text = CCommon::LoadText(IDS_HDD_DISP, _T(": "));
             break;
+        case TDI_DISK_READ:
+            if (is_main_window)
+                default_text = CCommon::LoadText(IDS_DISK_READ, _T(": "));
+            else
+                default_text = _T("R: ");
+            break;
+        case TDI_DISK_WRITE:
+            if (is_main_window)
+                default_text = CCommon::LoadText(IDS_DISK_WRITE, _T(": "));
+            else
+                default_text = _T("W: ");
+            break;
         default:
             ASSERT(false);
             break;
@@ -176,6 +190,8 @@ const wchar_t* CommonDisplayItem::GetItemIniKeyName() const
         case TDI_TOTAL_SPEED: return L"total_speed_string";
         case TDI_CPU_FREQ: return L"cpu_freq_string";
         case TDI_TODAY_TRAFFIC: return L"today_traffic_string";
+        case TDI_DISK_READ: return L"disk_read_string";
+        case TDI_DISK_WRITE: return L"disk_write_string";
         }
         ASSERT(FALSE);
         return L"";
@@ -268,6 +284,17 @@ CString CommonDisplayItem::GetItemValueText(bool is_main_window) const
         case TDI_TODAY_TRAFFIC:
             str_value = CCommon::KBytesToString((theApp.m_today_up_traffic + theApp.m_today_down_traffic) / 1024u);
             break;
+        //磁盘读写速度
+        case TDI_DISK_READ:
+        case TDI_DISK_WRITE:
+        {
+            unsigned long long speed = (item_type == TDI_DISK_READ) ? theApp.m_disk_read_speed : theApp.m_disk_write_speed;
+            //磁盘吞吐量按惯例始终以字节为单位，不受网速“比特/字节”设置的影响
+            str_value = CCommon::DataSizeToString(speed, *cfg_data, true);
+            if (!cfg_data->hide_unit || cfg_data->speed_unit == SpeedUnit::AUTO)
+                str_value += _T("/s");
+        }
+            break;
         default:
             break;
         }
@@ -296,6 +323,12 @@ CString CommonDisplayItem::GetItemValueSampleText(bool is_main_window) const
         case TDI_TOTAL_SPEED:
             sample_str = _T("90 KB/s");
             break;
+        case TDI_DISK_READ:
+            sample_str = _T("88.8 MB/s");
+            break;
+        case TDI_DISK_WRITE:
+            sample_str = _T("88.9 MB/s");
+            break;
         case TDI_TODAY_TRAFFIC:
             sample_str = _T("100 MB");
             break;
@@ -323,10 +356,12 @@ CString CommonDisplayItem::GetItemValueSampleText(bool is_main_window) const
         CString sample_str;
         switch (item_type)
         {
-        //网速
+        //网速和磁盘读写速度（两者的数值格式一致，共用宽度计算）
         case TDI_UP:
         case TDI_DOWN:
         case TDI_TOTAL_SPEED:
+        case TDI_DISK_READ:
+        case TDI_DISK_WRITE:
         {
             wstring digits(theApp.m_taskbar_data.digits_number, L'8');      //根据数据位数生成指定个数的“8”
             bool hide_unit{ theApp.m_taskbar_data.hide_unit && theApp.m_taskbar_data.speed_unit != SpeedUnit::AUTO };
@@ -346,7 +381,9 @@ CString CommonDisplayItem::GetItemValueSampleText(bool is_main_window) const
             }
             if (!hide_unit && theApp.m_taskbar_data.separate_value_unit_with_space)
                 sample_str += _T(' ');
-            if (theApp.m_taskbar_data.speed_short_mode && !theApp.m_taskbar_data.unit_byte && !theApp.m_taskbar_data.hide_unit)
+            //磁盘速度强制以字节为单位，不会追加“b”
+            bool is_disk_item = (item_type == TDI_DISK_READ || item_type == TDI_DISK_WRITE);
+            if (theApp.m_taskbar_data.speed_short_mode && !theApp.m_taskbar_data.unit_byte && !theApp.m_taskbar_data.hide_unit && !is_disk_item)
                 sample_str += _T('b');
         }
             break;

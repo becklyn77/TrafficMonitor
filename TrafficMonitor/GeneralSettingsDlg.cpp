@@ -56,6 +56,7 @@ void CGeneralSettingsDlg::SetControlMouseWheelEnable(bool enable)
     m_hdd_temp_tip_edit.SetMouseWheelEnable(enable);
     m_mbd_temp_tip_edit.SetMouseWheelEnable(enable);
     m_hard_disk_combo.SetMouseWheelEnable(enable);
+    m_disk_speed_disk_combo.SetMouseWheelEnable(enable);
     m_select_cpu_combo.SetMouseWheelEnable(enable);
 }
 
@@ -115,6 +116,10 @@ bool CGeneralSettingsDlg::InitializeControls()
         { CtrlTextInfo::C0, IDC_SELECT_HARD_DISK_COMBO },
         { CtrlTextInfo::L1, IDC_SELECT_CPU_STATIC },
         { CtrlTextInfo::C0, IDC_SELECT_CPU_COMBO },
+    });
+    RepositionTextBasedControls({
+        { CtrlTextInfo::L1, IDC_DISK_SPEED_DISK_STATIC },
+        { CtrlTextInfo::C0, IDC_DISK_SPEED_DISK_COMBO },
     });
 
     RepositionTextBasedControls({
@@ -192,6 +197,7 @@ void CGeneralSettingsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_HDD_TIP_EDIT, m_hdd_temp_tip_edit);
     DDX_Control(pDX, IDC_MBD_TEMP_TIP_EDIT, m_mbd_temp_tip_edit);
     DDX_Control(pDX, IDC_SELECT_HARD_DISK_COMBO, m_hard_disk_combo);
+    DDX_Control(pDX, IDC_DISK_SPEED_DISK_COMBO, m_disk_speed_disk_combo);
     DDX_Control(pDX, IDC_SELECT_CPU_COMBO, m_select_cpu_combo);
     DDX_Control(pDX, IDC_PLUGIN_MANAGE_BUTTON, m_plugin_manager_btn);
     DDX_Control(pDX, IDC_SELECT_CONNECTIONS_BUTTON, m_select_connection_btn);
@@ -237,6 +243,7 @@ BEGIN_MESSAGE_MAP(CGeneralSettingsDlg, CTabDlg)
     ON_BN_CLICKED(IDC_GITEE_RADIO, &CGeneralSettingsDlg::OnBnClickedGiteeRadio)
     ON_BN_CLICKED(IDC_RESTORE_DEFAULT_TIME_SPAN_BUTTON, &CGeneralSettingsDlg::OnBnClickedRestoreDefaultTimeSpanButton)
     ON_CBN_SELCHANGE(IDC_SELECT_HARD_DISK_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeSelectHardDiskCombo)
+    ON_CBN_SELCHANGE(IDC_DISK_SPEED_DISK_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeDiskSpeedDiskCombo)
     ON_BN_CLICKED(IDC_CPU_CHECK, &CGeneralSettingsDlg::OnBnClickedCpuCheck)
     ON_BN_CLICKED(IDC_GPU_CHECK, &CGeneralSettingsDlg::OnBnClickedGpuCheck)
     ON_BN_CLICKED(IDC_HDD_CHECK, &CGeneralSettingsDlg::OnBnClickedHddCheck)
@@ -395,6 +402,21 @@ BOOL CGeneralSettingsDlg::OnInitDialog()
             m_hard_disk_combo.AddString(hdd_name);
         int cur_index = m_hard_disk_combo.FindString(-1, m_data.hard_disk_name.c_str());
         m_hard_disk_combo.SetCurSel(cur_index);
+    }
+
+    //初始化“选择监控读写速度的磁盘”下拉列表
+    //磁盘速度只由PDH提供，因此始终使用PDH的实例名，不受“硬件监控”开关的影响
+    {
+        const auto& disk_speed_helper = CTrafficMonitorDlg::Instance()->GetPdhDiskSpeedHelper();
+        for (const auto& disk_name : disk_speed_helper.GetDiskNames())
+            m_disk_speed_disk_combo.AddString(disk_name);
+        int cur_index = m_disk_speed_disk_combo.FindString(-1, m_data.disk_speed_disk_name.c_str());
+        if (cur_index < 0)
+            cur_index = m_disk_speed_disk_combo.FindString(-1, L"_Total");
+        m_disk_speed_disk_combo.SetCurSel(cur_index);
+        //PDH计数器不可用时列表为空，禁用该控件
+        m_disk_speed_disk_combo.EnableWindow(disk_speed_helper.IsAvailable());
+        EnableDlgCtrl(IDC_DISK_SPEED_DISK_STATIC, disk_speed_helper.IsAvailable());
     }
 #ifndef WITHOUT_TEMPERATURE
     //初始化硬件监控Check box
@@ -722,6 +744,18 @@ void CGeneralSettingsDlg::OnCbnSelchangeSelectHardDiskCombo()
     CString hard_disk_name;
     m_hard_disk_combo.GetWindowText(hard_disk_name);
     m_data.hard_disk_name = hard_disk_name.GetString();
+}
+
+
+void CGeneralSettingsDlg::OnCbnSelchangeDiskSpeedDiskCombo()
+{
+    int index = m_disk_speed_disk_combo.GetCurSel();
+    if (index >= 0)
+    {
+        CString disk_name;
+        m_disk_speed_disk_combo.GetLBText(index, disk_name);
+        m_data.disk_speed_disk_name = disk_name.GetString();
+    }
 }
 
 

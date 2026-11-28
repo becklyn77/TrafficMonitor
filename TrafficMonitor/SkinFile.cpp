@@ -753,6 +753,12 @@ string CSkinFile::GetDisplayItemXmlNodeName(DisplayItem display_item)
     case TDI_CPU_FREQ:
         return "cpu_freq";
         break;
+    case TDI_DISK_READ:
+        return "disk_read";
+        break;
+    case TDI_DISK_WRITE:
+        return "disk_write";
+        break;
     default:
         return string();
         break;

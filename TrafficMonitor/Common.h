@@ -45,9 +45,11 @@ public:
 
     /*根据数据的大小转换成以KB、MB、GB为单位的字符串
     size：数据的字节数
+    force_byte：强制以字节(B)为单位，忽略设置中的“比特/字节”选项。
+                用于磁盘读写速度等按惯例只用字节表示的数据。
     返回值：转换后的字符串
     */
-    static CString DataSizeToString(unsigned long long size, const PublicSettingData& cfg);
+    static CString DataSizeToString(unsigned long long size, const PublicSettingData& cfg, bool force_byte = false);
 
     /*根据数据的大小转换成以KB、MB、GB为单位的字符串
     size：数据的字节数

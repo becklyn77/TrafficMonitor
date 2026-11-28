@@ -16,7 +16,10 @@ enum DisplayItem
     TDI_HDD_USAGE,
     TDI_TOTAL_SPEED,
     TDI_CPU_FREQ,
-    TDI_TODAY_TRAFFIC
+    TDI_TODAY_TRAFFIC,
+    //新增的项目只能追加在末尾，枚举值被用作配置文件中的bit位，插入中间会使老配置错位
+    TDI_DISK_READ,
+    TDI_DISK_WRITE
 };
 
 //所有内置显示项目的集合
@@ -27,6 +30,7 @@ const std::set<DisplayItem> AllDisplayItems
     , TDI_CPU_TEMP, TDI_GPU_TEMP, TDI_HDD_TEMP, TDI_MAIN_BOARD_TEMP
 #endif
     , TDI_HDD_USAGE, TDI_CPU_FREQ, TDI_TOTAL_SPEED, TDI_TODAY_TRAFFIC
+    , TDI_DISK_READ, TDI_DISK_WRITE
 };
 
 //显示的项目

@@ -49,6 +49,7 @@ protected:
     CSpinEdit m_hdd_temp_tip_edit;
     CSpinEdit m_mbd_temp_tip_edit;
     CComboBox2 m_hard_disk_combo;
+    CComboBox2 m_disk_speed_disk_combo;     //选择监控读写速度的磁盘
     CComboBox2 m_select_cpu_combo;
     CButton m_plugin_manager_btn;
     CButton m_select_connection_btn;
@@ -94,6 +95,7 @@ public:
     virtual void OnCancel();
     afx_msg void OnBnClickedRestoreDefaultTimeSpanButton();
     afx_msg void OnCbnSelchangeSelectHardDiskCombo();
+    afx_msg void OnCbnSelchangeDiskSpeedDiskCombo();
     afx_msg void OnBnClickedCpuCheck();
     afx_msg void OnBnClickedGpuCheck();
     afx_msg void OnBnClickedHddCheck();

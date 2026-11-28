@@ -1454,6 +1454,30 @@ void CTrafficMonitorDlg::DoMonitorAcquisition()
             theApp.m_hdd_usage = -1;
     }
 
+    //获取磁盘读写速度
+    //只有PDH一个数据源，没有OpenHardwareMonitor作为替代，因此不挂在“硬件监控”开关下
+    if (m_disk_speed_helper.IsAvailable())
+    {
+        int disk_index = m_disk_speed_helper.FindDiskIndex(theApp.m_general_data.disk_speed_disk_name);
+        //没有找到要监控的磁盘时默认使用所有磁盘的总和
+        if (disk_index < 0)
+        {
+            disk_index = m_disk_speed_helper.FindDiskIndex(L"_Total");
+            if (disk_index >= 0)
+                theApp.m_general_data.disk_speed_disk_name = L"_Total";
+        }
+        if (!m_disk_speed_helper.GetDiskSpeed(disk_index, theApp.m_disk_read_speed, theApp.m_disk_write_speed))
+        {
+            theApp.m_disk_read_speed = 0;
+            theApp.m_disk_write_speed = 0;
+        }
+    }
+    else
+    {
+        theApp.m_disk_read_speed = 0;
+        theApp.m_disk_write_speed = 0;
+    }
+
     //获取内存利用率
     MEMORYSTATUSEX statex;
     statex.dwLength = sizeof(statex);

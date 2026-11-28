@@ -388,6 +388,10 @@ struct GeneralSettingData
     int monitor_time_span{ 1000 };    //监控的时间间隔
 
     std::wstring hard_disk_name;        //要监控的硬盘名称
+    //要监控读写速度的磁盘名称（PDH实例名，如“1 C:”，“_Total”表示所有磁盘的总和）。
+    //独立于hard_disk_name：后者在PDH实例名和OpenHardwareMonitor的硬盘型号名之间共用，
+    //而磁盘速度只有PDH一个数据源，混用会导致两者互相覆盖。
+    std::wstring disk_speed_disk_name{ L"_Total" };
     std::wstring cpu_core_name;         //要监控的CPU核心的名称
 
     unsigned int hardware_monitor_item{};   //要监控哪些硬件

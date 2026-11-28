@@ -562,6 +562,9 @@
     <ClInclude Include="PdhHardwareQuery\DiskUsage.h">
       <Filter>源文件和头文件\公共的类\PdhHardwareQuery</Filter>
     </ClInclude>
+    <ClInclude Include="PdhHardwareQuery\DiskSpeed.h">
+      <Filter>源文件和头文件\公共的类\PdhHardwareQuery</Filter>
+    </ClInclude>
     <ClInclude Include="DrawCommonHelper.h">
       <Filter>源文件和头文件\公共的类\DrawCommon</Filter>
     </ClInclude>
@@ -841,6 +844,9 @@
       <Filter>源文件和头文件\公共的类\PdhHardwareQuery</Filter>
     </ClCompile>
     <ClCompile Include="PdhHardwareQuery\DiskUsage.cpp">
+      <Filter>源文件和头文件\公共的类\PdhHardwareQuery</Filter>
+    </ClCompile>
+    <ClCompile Include="PdhHardwareQuery\DiskSpeed.cpp">
       <Filter>源文件和头文件\公共的类\PdhHardwareQuery</Filter>
     </ClCompile>
     <ClCompile Include="IDrawCommon.cpp">

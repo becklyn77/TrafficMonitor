@@ -24,6 +24,7 @@
 #include "PdhHardwareQuery/CpuFreq.h"
 #include "PdhHardwareQuery/GpuUsage.h"
 #include "PdhHardwareQuery/DiskUsage.h"
+#include "PdhHardwareQuery/DiskSpeed.h"
 #include "HistoryTrafficFile.h"
 
 // CTrafficMonitorDlg 对话框
@@ -46,6 +47,8 @@ public:
 
     CPdhDiskUsage& GetPdhDiskUsageHelper() { return m_disk_usage_helper; }
     bool IsGetDiskUsageByPdh() const { return m_get_disk_usage_by_pdh; }
+
+    CPdhDiskSpeed& GetPdhDiskSpeedHelper() { return m_disk_speed_helper; }
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV 支持
@@ -70,6 +73,7 @@ protected:
     CPdhCpuFreq m_cpu_freq_helper;
     CPdhGPUUsage m_gpu_usage_helper;
     CPdhDiskUsage m_disk_usage_helper;
+    CPdhDiskSpeed m_disk_speed_helper;
 
     bool m_get_disk_usage_by_pdh{};
 

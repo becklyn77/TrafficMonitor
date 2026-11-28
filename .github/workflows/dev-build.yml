@@ -7,7 +7,9 @@ on:
 
 jobs:
   x64:
-    runs-on: windows-latest
+    # windows-latest (2025) 起不再预装 MFC，先固定到 2022。
+    # 待 windows-2022 下线前再加一步安装 MFC 并切回 windows-latest。
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
 

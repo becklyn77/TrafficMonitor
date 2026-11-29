@@ -804,6 +804,8 @@ void CTaskBarDlg::CalculateWindowSize()
             //数值宽度
             CString sample_str = iter->GetItemValueSampleText(false);
             item_widths[*iter].value_width = m_pDC->GetTextExtent(sample_str).cx;
+            //给标签加 1 像素缓冲，防止字体渲染差异导致覆盖
+            item_widths[*iter].label_width += DPI(1);
         }
     }
 

@@ -81,6 +81,9 @@ CString CommonDisplayItem::GetItemName() const
         case TDI_TODAY_TRAFFIC: return CCommon::LoadText(IDS_TRAFFIC_USED);
         case TDI_DISK_READ: return CCommon::LoadText(IDS_DISK_READ);
         case TDI_DISK_WRITE: return CCommon::LoadText(IDS_DISK_WRITE);
+        case TDI_CPU_POWER: return CCommon::LoadText(IDS_CPU_POWER);
+        case TDI_GPU_POWER: return CCommon::LoadText(IDS_GPU_POWER);
+        case TDI_TOTAL_POWER: return CCommon::LoadText(IDS_TOTAL_POWER);
         default:
             ASSERT(false);
             break;
@@ -158,6 +161,24 @@ std::wstring CommonDisplayItem::DefaultString(bool is_main_window) const
             else
                 default_text = _T("W: ");
             break;
+        case TDI_CPU_POWER:
+            if (is_main_window)
+                default_text = CCommon::LoadText(IDS_CPU_POWER, _T(": "));
+            else
+                default_text = _T("CPU: ");
+            break;
+        case TDI_GPU_POWER:
+            if (is_main_window)
+                default_text = CCommon::LoadText(IDS_GPU_POWER, _T(": "));
+            else
+                default_text = _T("GPU: ");
+            break;
+        case TDI_TOTAL_POWER:
+            if (is_main_window)
+                default_text = CCommon::LoadText(IDS_TOTAL_POWER, _T(": "));
+            else
+                default_text = _T("CPU+GPU: ");
+            break;
         default:
             ASSERT(false);
             break;
@@ -192,6 +213,9 @@ const wchar_t* CommonDisplayItem::GetItemIniKeyName() const
         case TDI_TODAY_TRAFFIC: return L"today_traffic_string";
         case TDI_DISK_READ: return L"disk_read_string";
         case TDI_DISK_WRITE: return L"disk_write_string";
+        case TDI_CPU_POWER: return L"cpu_power_string";
+        case TDI_GPU_POWER: return L"gpu_power_string";
+        case TDI_TOTAL_POWER: return L"total_power_string";
         }
         ASSERT(FALSE);
         return L"";
@@ -289,10 +313,25 @@ CString CommonDisplayItem::GetItemValueText(bool is_main_window) const
         case TDI_DISK_WRITE:
         {
             unsigned long long speed = (item_type == TDI_DISK_READ) ? theApp.m_disk_read_speed : theApp.m_disk_write_speed;
-            //磁盘吞吐量按惯例始终以字节为单位，不受网速“比特/字节”设置的影响
+            //磁盘吞吐量按惯例始终以字节为单位，不受网速”比特/字节”设置的影响
             str_value = CCommon::DataSizeToString(speed, *cfg_data, true);
             if (!cfg_data->hide_unit || cfg_data->speed_unit == SpeedUnit::AUTO)
-                str_value += _T("/s");
+                str_value += _T(“/s”);
+        }
+            break;
+        //CPU功率
+        case TDI_CPU_POWER:
+            str_value = CCommon::PowerToString(theApp.m_cpu_power);
+            break;
+        //显卡功率
+        case TDI_GPU_POWER:
+            str_value = CCommon::PowerToString(theApp.m_gpu_power);
+            break;
+        //总功率（CPU+GPU）
+        case TDI_TOTAL_POWER:
+        {
+            float total_power = theApp.m_cpu_power + theApp.m_gpu_power;
+            str_value = CCommon::PowerToString(total_power);
         }
             break;
         default:
@@ -343,6 +382,11 @@ CString CommonDisplayItem::GetItemValueSampleText(bool is_main_window) const
             break;
         case TDI_CPU_FREQ:
             sample_str = _T("1.0 GHz");
+            break;
+        case TDI_CPU_POWER:
+        case TDI_GPU_POWER:
+        case TDI_TOTAL_POWER:
+            sample_str = _T("88.8 W");
             break;
         default:
             sample_str = _T("99");
@@ -440,6 +484,17 @@ CString CommonDisplayItem::GetItemValueSampleText(bool is_main_window) const
                 sample_str = _T("999.99 MB");
             else
                 sample_str = _T("999.99MB");
+        }
+            break;
+        //功率
+        case TDI_CPU_POWER:
+        case TDI_GPU_POWER:
+        case TDI_TOTAL_POWER:
+        {
+            if (theApp.m_taskbar_data.separate_value_unit_with_space)
+                sample_str = _T("99.9 W");
+            else
+                sample_str = _T("99.9W");
         }
             break;
         }

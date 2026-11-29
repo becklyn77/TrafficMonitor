@@ -91,6 +91,16 @@ namespace OpenHardwareMonitorApi
         return m_cpu_usage;
     }
 
+    float COpenHardwareMonitor::CpuPower()
+    {
+        return m_cpu_power;
+    }
+
+    float COpenHardwareMonitor::GpuPower()
+    {
+        return m_gpu_power;
+    }
+
     const std::map<std::wstring, float>& COpenHardwareMonitor::AllHDDTemperature()
     {
         return m_all_hdd_temperature;
@@ -156,6 +166,41 @@ namespace OpenHardwareMonitorApi
                     return true;
                 }
             }
+        }
+        return false;
+    }
+
+    bool COpenHardwareMonitor::GetHardwarePower(IHardware^ hardware, float& power)
+    {
+        power = -1;
+        for (int i = 0; i < hardware->Sensors->Length; i++)
+        {
+            //找到功率传感器
+            if (hardware->Sensors[i]->SensorType == SensorType::Power)
+            {
+                String^ name = hardware->Sensors[i]->Name;
+                //优先选择 Package/Core Total 等汇总值
+                if (name == L"Package" || name == L"Core Total" || name == L"GPU Total" || name == L"SoC")
+                {
+                    power = Convert::ToDouble(hardware->Sensors[i]->Value);
+                    return true;
+                }
+            }
+        }
+        //如果没有找到汇总值，取第一个功率传感器的值
+        for (int i = 0; i < hardware->Sensors->Length; i++)
+        {
+            if (hardware->Sensors[i]->SensorType == SensorType::Power)
+            {
+                power = Convert::ToDouble(hardware->Sensors[i]->Value);
+                return true;
+            }
+        }
+        //如果当前硬件没有功率传感器，在 SubHardware 中寻找
+        for (int i = 0; i < hardware->SubHardware->Length; i++)
+        {
+            if (GetHardwarePower(hardware->SubHardware[i], power))
+                return true;
         }
         return false;
     }
@@ -302,6 +347,8 @@ namespace OpenHardwareMonitorApi
         m_all_hdd_usage.clear();
         m_cpu_freq = -1;
         m_cpu_usage = -1;
+        m_cpu_power = -1;
+        m_gpu_power = -1;
     }
 
     void COpenHardwareMonitor::InsertValueToMap(std::map<std::wstring, float>& value_map, const std::wstring& key, float value)
@@ -351,24 +398,32 @@ namespace OpenHardwareMonitorApi
                         GetCPUFreq(computer->Hardware[i], m_cpu_freq);
                     if (m_cpu_usage < 0)
                         GetCpuUsage(computer->Hardware[i], m_cpu_usage);
+                    if (m_cpu_power < 0)
+                        GetHardwarePower(computer->Hardware[i], m_cpu_power);
                     break;
                 case HardwareType::GpuNvidia:
                     if (m_gpu_nvidia_temperature < 0)
                         GetHardwareTemperature(computer->Hardware[i], m_gpu_nvidia_temperature);
                     if (m_gpu_nvidia_usage < 0)
                         GetGpuUsage(computer->Hardware[i], m_gpu_nvidia_usage);
+                    if (m_gpu_power < 0)
+                        GetHardwarePower(computer->Hardware[i], m_gpu_power);
                     break;
                 case HardwareType::GpuAmd:
                     if (m_gpu_ati_temperature < 0)
                         GetHardwareTemperature(computer->Hardware[i], m_gpu_ati_temperature);
                     if (m_gpu_ati_usage < 0)
                         GetGpuUsage(computer->Hardware[i], m_gpu_ati_usage);
+                    if (m_gpu_power < 0)
+                        GetHardwarePower(computer->Hardware[i], m_gpu_power);
                     break;
                 case HardwareType::GpuIntel:
                     if (m_gpu_intel_temperature < 0)
                         GetHardwareTemperature(computer->Hardware[i], m_gpu_intel_temperature);
                     if (m_gpu_intel_usage < 0)
                         GetGpuUsage(computer->Hardware[i], m_gpu_intel_usage);
+                    if (m_gpu_power < 0)
+                        GetHardwarePower(computer->Hardware[i], m_gpu_power);
                     break;
                 case HardwareType::Storage:
                 {

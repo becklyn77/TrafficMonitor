@@ -388,6 +388,17 @@ CString CCommon::FreqToString(float freq, const PublicSettingData& cfg)
     str_val += _T("GHz");
     return str_val;
 }
+
+CString CCommon::PowerToString(float power)
+{
+    CString str_val;
+    if (power < 0)
+        str_val = _T("--");
+    else
+        str_val.Format(_T("%.1f"), power);
+    str_val += _T(" W");
+    return str_val;
+}
 //CString CCommon::KBytesToString(unsigned int kb_size)
 //{
 //  CString k_bytes_str;

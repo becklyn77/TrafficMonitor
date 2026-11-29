@@ -1573,6 +1573,9 @@ void CTrafficMonitorDlg::DoMonitorAcquisition()
                 theApp.m_hdd_usage = -1;
             }
         }
+        //获取CPU和显卡功率
+        theApp.m_cpu_power = theApp.m_pMonitor->CpuPower();
+        theApp.m_gpu_power = theApp.m_pMonitor->GpuPower();
     }
 #endif
 

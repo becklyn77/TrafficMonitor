@@ -60,6 +60,8 @@ public:
     int m_hdd_usage{ -1 };      //硬盘利用率
     unsigned long long m_disk_read_speed{};   //磁盘读取速度（字节/秒）
     unsigned long long m_disk_write_speed{};  //磁盘写入速度（字节/秒）
+    float m_cpu_power{ -1 };      //CPU功率（瓦特）
+    float m_gpu_power{ -1 };      //显卡功率（瓦特）
 
     unsigned __int64 m_today_up_traffic{};  //今天已使用的上传流量
     unsigned __int64 m_today_down_traffic{};    //今天已使用的下载流量

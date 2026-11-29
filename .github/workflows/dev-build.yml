@@ -15,8 +15,8 @@ jobs:
 
       - uses: microsoft/setup-msbuild@v2
 
-      - name: Build (Release lite, x64)
-        run: msbuild TrafficMonitor_Lite.sln -p:configuration="Release (lite)" -p:platform=x64 -p:platformToolset=v143
+      - name: Build (Release, x64)
+        run: msbuild TrafficMonitor.sln -p:configuration=Release -p:platform=x64 -p:platformToolset=v143
 
       - name: Compute sanitized artifact name
         id: name
@@ -28,5 +28,5 @@ jobs:
         with:
           name: ${{ steps.name.outputs.value }}
           path: |
-            Bin/x64/Release (lite)/TrafficMonitor.exe
-            Bin/x64/Release (lite)/*.dll
+            Bin/x64/Release/TrafficMonitor.exe
+            Bin/x64/Release/*.dll

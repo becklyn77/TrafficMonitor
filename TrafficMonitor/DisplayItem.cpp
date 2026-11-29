@@ -486,15 +486,15 @@ CString CommonDisplayItem::GetItemValueSampleText(bool is_main_window) const
                 sample_str = _T("999.99MB");
         }
             break;
-        //功率
+        //功率（CPU/GPU 功率可达 3 位数，如 123.4 W）
         case TDI_CPU_POWER:
         case TDI_GPU_POWER:
         case TDI_TOTAL_POWER:
         {
             if (theApp.m_taskbar_data.separate_value_unit_with_space)
-                sample_str = _T("99.9 W");
+                sample_str = _T("999.9 W");
             else
-                sample_str = _T("99.9W");
+                sample_str = _T("999.9W");
         }
             break;
         }

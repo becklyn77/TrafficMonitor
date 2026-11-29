@@ -173,30 +173,54 @@ namespace OpenHardwareMonitorApi
     bool COpenHardwareMonitor::GetHardwarePower(IHardware^ hardware, float& power)
     {
         power = -1;
+        float firstNonZeroPower = -1;
+
+        // 第一遍：找到所有功率传感器，优先选择 Package 类型的汇总值
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
-            //找到功率传感器
             if (hardware->Sensors[i]->SensorType == SensorType::Power)
             {
                 String^ name = hardware->Sensors[i]->Name;
-                //优先选择 Package/Core Total 等汇总值
-                if (name == L"Package" || name == L"Core Total" || name == L"GPU Total" || name == L"SoC")
+                float value = Convert::ToSingle(hardware->Sensors[i]->Value);
+
+                // 记录第一个非零值
+                if (firstNonZeroPower < 0 && value > 0)
+                    firstNonZeroPower = value;
+
+                // 优先匹配 Package/CPU Package/GPU Package 等汇总传感器
+                String^ nameLower = name->ToLower();
+                if (nameLower->Contains("package") ||
+                    nameLower->Contains("cpu total") ||
+                    nameLower->Contains("gpu total") ||
+                    nameLower->Contains("soc"))
                 {
-                    power = Convert::ToDouble(hardware->Sensors[i]->Value);
-                    return true;
+                    if (value > 0)
+                    {
+                        power = value;
+                        return true;
+                    }
                 }
             }
         }
-        //如果没有找到汇总值，取第一个功率传感器的值
+
+        // 第二遍：如果没有找到非零的汇总值，使用第一个非零值
+        if (power < 0 && firstNonZeroPower > 0)
+        {
+            power = firstNonZeroPower;
+            return true;
+        }
+
+        // 第三遍：如果都是零，取第一个功率传感器
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             if (hardware->Sensors[i]->SensorType == SensorType::Power)
             {
-                power = Convert::ToDouble(hardware->Sensors[i]->Value);
+                power = Convert::ToSingle(hardware->Sensors[i]->Value);
                 return true;
             }
         }
-        //如果当前硬件没有功率传感器，在 SubHardware 中寻找
+
+        // 如果当前硬件没有功率传感器，在 SubHardware 中寻找
         for (int i = 0; i < hardware->SubHardware->Length; i++)
         {
             if (GetHardwarePower(hardware->SubHardware[i], power))

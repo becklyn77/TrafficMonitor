@@ -3,6 +3,7 @@
 [![Badge](https://img.shields.io/badge/link-996.icu-%23FF4D5B.svg?style=flat-square)](https://996.icu/#/en_US)
 [![LICENSE](https://img.shields.io/badge/license-Anti%20996-blue.svg?style=flat-square)](https://github.com/996icu/996.ICU/blob/master/LICENSE)
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/zhongyang219/TrafficMonitor/main.yml?branch=master&label=Release%20CI&logo=github&style=flat-square)](https://github.com/zhongyang219/TrafficMonitor/actions?query=workflow:"Release+CI")
+[![Dev Build](https://img.shields.io/github/actions/workflow/status/becklyn77/TrafficMonitor/dev-build.yml?branch=v2.0&label=Dev%20Build&logo=github&style=flat-square)](https://github.com/becklyn77/TrafficMonitor/actions/workflows/dev-build.yml)
 [![GitHub release](https://img.shields.io/github/release/zhongyang219/TrafficMonitor.svg?style=flat-square)](https://github.com/zhongyang219/TrafficMonitor/releases/latest)
 
 <a href="https://hellogithub.com/repository/5ef48af2b2794d4798b17d6539ec7305" target="_blank"><img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=5ef48af2b2794d4798b17d6539ec7305&claim_uid=CeVqou2T1dIvfQP" alt="Featured｜HelloGitHub" style="width: 250px; height: 54px;" width="250" height="54" /></a>
@@ -10,6 +11,8 @@
 # TrafficMonitor 简介
 
 Traffic Monitor是一款用于Windows平台的网速监控悬浮窗软件，可以显示当前网速、CPU及内存利用率，支持嵌入到任务栏显示，支持更换皮肤、历史流量统计等功能。
+
+**本仓库是 [zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor) 的 fork 版本（v2.0），在原版基础上新增了磁盘读写速度监控、CPU/GPU 功率监控等功能，并默认编译完整版（含硬件监控）。**
 
 # 相关链接：
 
@@ -21,7 +24,7 @@ Traffic Monitor是一款用于Windows平台的网速监控悬浮窗软件，可�
 
 如果遇到问题，请[点击此处](./Help.md)查看常见问题。
 
-你也可以[点击此处](https://github.com/zhongyang219/TrafficMonitor/actions?query=workflow:"Release+CI")下载TrafficMonitor的预发行构建版本。
+你也可以[点击此处](https://github.com/becklyn77/TrafficMonitor/actions/workflows/dev-build.yml)下载本仓库 v2.0 分支的最新构建版本。
 
 从1.80版本开始，TrafficMonitor加入了温度监控功能，如果你不需要温度监控功能，并且在使用1.80以上版本中遇到了问题，建议下载不含温度监控的版本（Lite版本）。（在Release页面找到文件名包含`Lite`的版本。）
 
@@ -40,11 +43,14 @@ TrafficMonitor提供了标准版和Lite版两种版本可用。标准版包含�
 | 功能                          | 标准版 | Lite版 |
 | ----------------------------- | ------ | ------ |
 | 网速监控                      | ✔      | ✔      |
-| CPU、内存利用率          | ✔      | ✔      |
+| CPU、内存利用率               | ✔      | ✔      |
 | CPU、显卡、硬盘、主板温度监控  | ✔      | ❌      |
-| CPU频率监控 | ✔ | ✔ |
-| 显卡利用率监控                | ✔      | ✔     |
-| 硬盘利用率监控                | ✔      | ✔     |
+| CPU频率监控                   | ✔      | ✔      |
+| 显卡利用率监控                | ✔      | ✔      |
+| 硬盘利用率监控                | ✔      | ✔      |
+| 磁盘读写速度监控              | ✔      | ✔      |
+| CPU 功率监控                  | ✔      | ❌      |
+| 显卡功率监控                  | ✔      | ❌      |
 | 网络详细信息                  | ✔      | ✔      |
 | 插件系统                      | ✔      | ✔      |
 | 主窗口更换皮肤                | ✔      | ✔      |
@@ -54,13 +60,15 @@ TrafficMonitor提供了标准版和Lite版两种版本可用。标准版包含�
 
 # 主要特性
 
-* 显示当前实现网络传输速率、CPU和内存占用率
+* 显示当前实时网络传输速率、CPU和内存占用率
+* 磁盘读写速度实时显示（按字节/s 自动切换单位）
+* CPU 和显卡功率实时显示（瓦特）
 * 如果电脑有多个网卡，支持自动和手动选择网络连接
 * 查看网络详细信息
-* 支持嵌入到任务栏显示
+* 支持嵌入到任务栏显示，任务栏窗口支持副显示器
 * 支持更换皮肤和自定义皮肤
 * 历史流量统计
-* 硬件信息监控
+* 硬件信息监控（温度、利用率、频率、功率）
 * 插件系统
 # 使用说明
 
@@ -132,6 +140,33 @@ TrafficMonitor支持将信息显示到任务栏。但是TrafficMonitor默认只�
 
 **注意：硬件监控功能（包括温度监控和显卡使用率监控）可能存在一些问题，它可能会占用更多的CPU和内存。据部分用户反馈，开启温度功能后会导致程序崩溃和系统死机等问题，请在知晓以上风险后再决定开启硬件监控功能。否则，请不要使用硬件监控功能。**
 
+# v2.0 新增功能
+
+本仓库（becklyn77/TrafficMonitor）在原版基础上新增了以下功能：
+
+## 磁盘读写速度监控
+
+基于 Windows PDH 性能计数器实现，支持：
+- **指定磁盘**：可选择监控特定物理磁盘或所有磁盘的总和（`_Total`）
+- **独立于硬盘利用率**：与 OpenHardwareMonitor 的硬盘监控互不干扰，不依赖 .NET 运行时
+- **任务栏显示**：可作为任务栏窗口显示项，与网速显示格式一致（自动 KB/MB 切换）
+- 在「选项 → 常规设置 → 高级」中选择要监控的磁盘
+
+## CPU / 显卡功率监控
+
+基于 LibreHardwareMonitor 读取硬件功率传感器：
+- **CPU 功率**：读取 CPU Package Power（Intel RAPL / AMD SMU），单位：瓦特（W）
+- **显卡功率**：读取 NVIDIA NVML / AMD ADL 报告的 GPU 功耗
+- **总功率**：CPU + 显卡功率之和，方便快速估算整机核心功耗
+- 需要先开启「硬件监控」中的 CPU / 显卡选项
+
+> 注：软件无法测量系统总功耗（包括电源转换损耗、主板、风扇、硬盘等），如需精确的系统功耗请使用外部功率计。
+
+## 其他改进
+
+- 默认编译完整版（非 Lite），所有硬件监控功能开箱即用
+- 任务栏窗口支持显示在副显示器上
+
 # 更新日志
 
 **[点击此处查看更新日志](./UpdateLog/update_log.md)**
@@ -143,4 +178,8 @@ TrafficMonitor支持将信息显示到任务栏。但是TrafficMonitor默认只�
 * [GitHub页面（github.com/zhongyang219/TrafficMonitor）](https://github.com/zhongyang219/TrafficMonitor)
 * [Gitee页面（gitee.com/zhongyang219/TrafficMonitor）](https://gitee.com/zhongyang219/TrafficMonitor)
 * [作者本人的百度网盘共享链接](https://pan.baidu.com/s/15PMt7s-ASpyDwtS__4cUhg) 提取码：`ou0m`
+
+---
+
+**关于本仓库：** 本仓库（[becklyn77/TrafficMonitor](https://github.com/becklyn77/TrafficMonitor)）fork 自 [zhongyang219/TrafficMonitor](https://github.com/zhongyang219/TrafficMonitor)，在原版 v1.86 的基础上增加了磁盘读写速度监控、CPU/GPU 功率监控等功能，默认编译完整版（含硬件监控）。原版项目的版权归原作者所有。
 

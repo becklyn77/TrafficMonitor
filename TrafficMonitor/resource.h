@@ -245,8 +245,7 @@
 #define IDC_CPU_TEMP_TIP_CHECK          1120
 #define IDC_OPENHARDWAREMONITOR_LINK    1122
 #define IDC_TINYXML2_LINK               1123
-#define IDC_MUSICPLAYER2_LINK           1124
-#define IDC_SIMPLENOTEPAD_LINK          1125
+#define IDC_FORK_LINK                   1124
 #define IDC_GITHUB_RADIO                1126
 #define IDC_GITEE_RADIO                 1127
 #define IDC_MEMORY_DISPLAY_COMBO        1127

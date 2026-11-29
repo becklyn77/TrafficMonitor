@@ -26,8 +26,7 @@ void CAboutDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_STATIC_LICENSE, m_license);
     DDX_Control(pDX, IDC_OPENHARDWAREMONITOR_LINK, m_openhardwaremonitor_link);
     DDX_Control(pDX, IDC_TINYXML2_LINK, m_tinyxml2_link);
-    DDX_Control(pDX, IDC_MUSICPLAYER2_LINK, m_musicplayer2_link);
-    DDX_Control(pDX, IDC_SIMPLENOTEPAD_LINK, m_simplenotepad_link);
+    DDX_Control(pDX, IDC_FORK_LINK, m_fork_link);
     DDX_Control(pDX, IDC_STATIC_GITEE, m_gitee);
 }
 
@@ -74,21 +73,19 @@ BOOL CAboutDlg::OnInitDialog()
     // TODO:  在此添加额外的初始化
     SetRememberDlgSize(false);
 
-    m_mail.SetURL(_T("mailto:zhongyang219@hotmail.com"));   //设置超链接
+    m_mail.SetURL(_T("mailto:becklyn77@163.com"));   //设置超链接
     //m_check_update.SetURL(_T("http://pan.baidu.com/s/1c1LkPQ4"));
-    m_github.SetURL(_T("https://github.com/zhongyang219/TrafficMonitor"));
-    m_gitee.SetURL(_T("https://gitee.com/zhongyang219/TrafficMonitor"));
+    m_github.SetURL(_T("https://github.com/becklyn77/TrafficMonitor"));
+    m_gitee.SetURL(_T("https://gitee.com/becklyn77/TrafficMonitor"));
     m_acknowledgement.SetLinkIsURL(false);
     m_license.SetLinkIsURL(false);
 
     m_openhardwaremonitor_link.SetURL(_T("https://github.com/LibreHardwareMonitor/LibreHardwareMonitor"));
     m_tinyxml2_link.SetURL(_T("https://github.com/leethomason/tinyxml2"));
-    m_musicplayer2_link.SetURL(_T("https://github.com/zhongyang219/MusicPlayer2"));
-    m_simplenotepad_link.SetURL(_T("https://github.com/zhongyang219/SimpleNotePad"));
+    m_fork_link.SetURL(_T("https://github.com/zhongyang219/TrafficMonitor"));
     m_openhardwaremonitor_link.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
     m_tinyxml2_link.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
-    m_musicplayer2_link.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
-    m_simplenotepad_link.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
+    m_fork_link.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
     m_mail.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
     m_acknowledgement.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
     m_github.SetBackgroundColor(GetSysColor(COLOR_WINDOW));
@@ -125,17 +122,18 @@ BOOL CAboutDlg::OnInitDialog()
     GetDlgItemText(IDC_STATIC_COPYRIGHT, temp_str);
     CString str_compile_time = CCommon::GetLastCompileTime();
     temp_str = CCommon::StringFormat(temp_str, { COPYRITE_YEAR, str_compile_time });
+    //替换默认的 ZhongYang 为 Becklyn
+    temp_str.Replace(_T("ZhongYang"), _T("Becklyn"));
     SetDlgItemText(IDC_STATIC_COPYRIGHT, temp_str);
 
     m_tool_tip.Create(this, TTS_ALWAYSTIP | TTS_NOPREFIX);
-    m_tool_tip.AddTool(&m_mail, CCommon::LoadText(IDS_SEND_EMAIL_TO_ATHOUR, _T("\r\nmailto:zhongyang219@hotmail.com")));
+    m_tool_tip.AddTool(&m_mail, CCommon::LoadText(IDS_SEND_EMAIL_TO_ATHOUR, _T("\r\nmailto:becklyn77@163.com")));
     //m_tool_tip.AddTool(&m_check_update, _T("到百度网盘链接查看是否有更新\r\nhttp://pan.baidu.com/s/1c1LkPQ4"));
-    m_tool_tip.AddTool(&m_github, CCommon::LoadText(IDS_GOTO_GITHUB, _T("\r\nhttps://github.com/zhongyang219/TrafficMonitor")));
-    m_tool_tip.AddTool(&m_gitee, CCommon::LoadText(IDS_GOTO_GITEE, _T("\r\nhttps://gitee.com/zhongyang219/TrafficMonitor")));
+    m_tool_tip.AddTool(&m_github, CCommon::LoadText(IDS_GOTO_GITHUB, _T("\r\nhttps://github.com/becklyn77/TrafficMonitor")));
+    m_tool_tip.AddTool(&m_gitee, CCommon::LoadText(IDS_GOTO_GITEE, _T("\r\nhttps://gitee.com/becklyn77/TrafficMonitor")));
     m_tool_tip.AddTool(&m_openhardwaremonitor_link, m_openhardwaremonitor_link.GetURL());
     m_tool_tip.AddTool(&m_tinyxml2_link, m_tinyxml2_link.GetURL());
-    m_tool_tip.AddTool(&m_musicplayer2_link, CCommon::LoadText(IDS_MUSICPLAYER2_DESCRIPTION) + _T("\r\n") + m_musicplayer2_link.GetURL());
-    m_tool_tip.AddTool(&m_simplenotepad_link, CCommon::LoadText(IDS_SIMPLENOTEPAD_DESCRIPTION) + _T("\r\n") + m_simplenotepad_link.GetURL());
+    m_tool_tip.AddTool(&m_fork_link, _T("上游仓库（原作者 ZhongYang）\r\nhttps://github.com/zhongyang219/TrafficMonitor"));
 
     m_tool_tip.SetDelayTime(300);   //设置延迟
     m_tool_tip.SetMaxTipWidth(800);

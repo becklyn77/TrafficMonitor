@@ -24,8 +24,7 @@ protected:
     CLinkStatic m_translator_static;
     CLinkStatic m_openhardwaremonitor_link;
     CLinkStatic m_tinyxml2_link;
-    CLinkStatic m_musicplayer2_link;
-    CLinkStatic m_simplenotepad_link;
+    CLinkStatic m_fork_link;      //上游仓库链接
 
     CBitmap m_about_pic;
 

@@ -316,7 +316,7 @@ CString CommonDisplayItem::GetItemValueText(bool is_main_window) const
             //磁盘吞吐量按惯例始终以字节为单位，不受网速"比特/字节"设置的影响
             str_value = CCommon::DataSizeToString(speed, *cfg_data, true);
             if (!cfg_data->hide_unit || cfg_data->speed_unit == SpeedUnit::AUTO)
-                str_value += _T(“/s”);
+                str_value += _T("/s");
         }
             break;
         //CPU功率

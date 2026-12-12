@@ -423,7 +423,20 @@ namespace OpenHardwareMonitorApi
                     if (m_cpu_usage < 0)
                         GetCpuUsage(computer->Hardware[i], m_cpu_usage);
                     if (m_cpu_power < 0)
-                        GetHardwarePower(computer->Hardware[i], m_cpu_power);
+                    {
+                        float power = -1;
+                        GetHardwarePower(computer->Hardware[i], power);
+                        //AMD Ryzen SMU传感器可能返回0，缓存最后一次有效读数
+                        if (power > 0)
+                        {
+                            m_cpu_power = power;
+                            m_cpu_power_last_valid = power;
+                        }
+                        else if (m_cpu_power_last_valid > 0)
+                        {
+                            m_cpu_power = m_cpu_power_last_valid;
+                        }
+                    }
                     break;
                 case HardwareType::GpuNvidia:
                     if (m_gpu_nvidia_temperature < 0)
@@ -431,7 +444,19 @@ namespace OpenHardwareMonitorApi
                     if (m_gpu_nvidia_usage < 0)
                         GetGpuUsage(computer->Hardware[i], m_gpu_nvidia_usage);
                     if (m_gpu_power < 0)
-                        GetHardwarePower(computer->Hardware[i], m_gpu_power);
+                    {
+                        float power = -1;
+                        GetHardwarePower(computer->Hardware[i], power);
+                        if (power > 0)
+                        {
+                            m_gpu_power = power;
+                            m_gpu_power_last_valid = power;
+                        }
+                        else if (m_gpu_power_last_valid > 0)
+                        {
+                            m_gpu_power = m_gpu_power_last_valid;
+                        }
+                    }
                     break;
                 case HardwareType::GpuAmd:
                     if (m_gpu_ati_temperature < 0)
@@ -439,7 +464,19 @@ namespace OpenHardwareMonitorApi
                     if (m_gpu_ati_usage < 0)
                         GetGpuUsage(computer->Hardware[i], m_gpu_ati_usage);
                     if (m_gpu_power < 0)
-                        GetHardwarePower(computer->Hardware[i], m_gpu_power);
+                    {
+                        float power = -1;
+                        GetHardwarePower(computer->Hardware[i], power);
+                        if (power > 0)
+                        {
+                            m_gpu_power = power;
+                            m_gpu_power_last_valid = power;
+                        }
+                        else if (m_gpu_power_last_valid > 0)
+                        {
+                            m_gpu_power = m_gpu_power_last_valid;
+                        }
+                    }
                     break;
                 case HardwareType::GpuIntel:
                     if (m_gpu_intel_temperature < 0)
@@ -447,7 +484,19 @@ namespace OpenHardwareMonitorApi
                     if (m_gpu_intel_usage < 0)
                         GetGpuUsage(computer->Hardware[i], m_gpu_intel_usage);
                     if (m_gpu_power < 0)
-                        GetHardwarePower(computer->Hardware[i], m_gpu_power);
+                    {
+                        float power = -1;
+                        GetHardwarePower(computer->Hardware[i], power);
+                        if (power > 0)
+                        {
+                            m_gpu_power = power;
+                            m_gpu_power_last_valid = power;
+                        }
+                        else if (m_gpu_power_last_valid > 0)
+                        {
+                            m_gpu_power = m_gpu_power_last_valid;
+                        }
+                    }
                     break;
                 case HardwareType::Storage:
                 {

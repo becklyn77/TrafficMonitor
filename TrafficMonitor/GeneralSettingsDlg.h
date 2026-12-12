@@ -53,6 +53,7 @@ protected:
     CComboBox2 m_select_cpu_combo;
     CButton m_plugin_manager_btn;
     CButton m_select_connection_btn;
+    CButton m_reinit_sensors_btn;     // 重新初始化传感器按钮
 
     virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV support
 
@@ -96,6 +97,7 @@ public:
     afx_msg void OnBnClickedRestoreDefaultTimeSpanButton();
     afx_msg void OnCbnSelchangeSelectHardDiskCombo();
     afx_msg void OnCbnSelchangeDiskSpeedDiskCombo();
+    afx_msg void OnBnClickedReinitSensorsButton();
     afx_msg void OnBnClickedCpuCheck();
     afx_msg void OnBnClickedGpuCheck();
     afx_msg void OnBnClickedHddCheck();

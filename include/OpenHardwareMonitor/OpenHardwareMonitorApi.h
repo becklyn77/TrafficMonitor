@@ -27,6 +27,9 @@ namespace OpenHardwareMonitorApi
         virtual void SetGpuEnable(bool enable) = 0;
         virtual void SetHddEnable(bool enable) = 0;
         virtual void SetMainboardEnable(bool enable) = 0;
+
+        // 重新初始化传感器（用于修复 AMD SMU 传感器返回 0 的问题）
+        virtual void ReinitializeSensors() = 0;
     };
 
     OPENHARDWAREMONITOR_API std::shared_ptr<IOpenHardwareMonitor> CreateInstance();

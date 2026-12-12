@@ -121,6 +121,9 @@ bool CGeneralSettingsDlg::InitializeControls()
         { CtrlTextInfo::L1, IDC_DISK_SPEED_DISK_STATIC },
         { CtrlTextInfo::C0, IDC_DISK_SPEED_DISK_COMBO },
     });
+    RepositionTextBasedControls({
+        { CtrlTextInfo::L1, IDC_REINIT_SENSORS_BUTTON, CtrlTextInfo::W32 },
+    });
 
     RepositionTextBasedControls({
         { CtrlTextInfo::L4, IDC_SELECT_CONNECTIONS_BUTTON, CtrlTextInfo::W32 }
@@ -199,6 +202,7 @@ void CGeneralSettingsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_SELECT_HARD_DISK_COMBO, m_hard_disk_combo);
     DDX_Control(pDX, IDC_DISK_SPEED_DISK_COMBO, m_disk_speed_disk_combo);
     DDX_Control(pDX, IDC_SELECT_CPU_COMBO, m_select_cpu_combo);
+    DDX_Control(pDX, IDC_REINIT_SENSORS_BUTTON, m_reinit_sensors_btn);
     DDX_Control(pDX, IDC_PLUGIN_MANAGE_BUTTON, m_plugin_manager_btn);
     DDX_Control(pDX, IDC_SELECT_CONNECTIONS_BUTTON, m_select_connection_btn);
 }
@@ -244,6 +248,7 @@ BEGIN_MESSAGE_MAP(CGeneralSettingsDlg, CTabDlg)
     ON_BN_CLICKED(IDC_RESTORE_DEFAULT_TIME_SPAN_BUTTON, &CGeneralSettingsDlg::OnBnClickedRestoreDefaultTimeSpanButton)
     ON_CBN_SELCHANGE(IDC_SELECT_HARD_DISK_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeSelectHardDiskCombo)
     ON_CBN_SELCHANGE(IDC_DISK_SPEED_DISK_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeDiskSpeedDiskCombo)
+    ON_BN_CLICKED(IDC_REINIT_SENSORS_BUTTON, &CGeneralSettingsDlg::OnBnClickedReinitSensorsButton)
     ON_BN_CLICKED(IDC_CPU_CHECK, &CGeneralSettingsDlg::OnBnClickedCpuCheck)
     ON_BN_CLICKED(IDC_GPU_CHECK, &CGeneralSettingsDlg::OnBnClickedGpuCheck)
     ON_BN_CLICKED(IDC_HDD_CHECK, &CGeneralSettingsDlg::OnBnClickedHddCheck)
@@ -755,6 +760,24 @@ void CGeneralSettingsDlg::OnCbnSelchangeDiskSpeedDiskCombo()
         CString disk_name;
         m_disk_speed_disk_combo.GetLBText(index, disk_name);
         m_data.disk_speed_disk_name = disk_name.GetString();
+    }
+}
+
+
+void CGeneralSettingsDlg::OnBnClickedReinitSensorsButton()
+{
+    // 重新初始化传感器，用于修复 AMD Ryzen SMU 传感器返回 0 的问题
+    if (theApp.m_pMonitor != nullptr)
+    {
+        theApp.m_pMonitor->ReinitializeSensors();
+        // 显示提示
+        CString msg;
+        msg.Format(_T("传感器已重新初始化。\n如果功率读数仍为 0，可能需要重启电脑。"));
+        AfxMessageBox(msg, MB_ICONINFORMATION | MB_OK);
+    }
+    else
+    {
+        AfxMessageBox(_T("硬件监控未启用。\n请先在\"硬件监控\"区域勾选 CPU 或显卡。"), MB_ICONWARNING | MB_OK);
     }
 }
 

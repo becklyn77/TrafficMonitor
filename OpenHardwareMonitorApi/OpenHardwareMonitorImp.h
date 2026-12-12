@@ -35,6 +35,7 @@ namespace OpenHardwareMonitorApi {
         virtual void SetGpuEnable(bool enable) override;
         virtual void SetHddEnable(bool enable) override;
         virtual void SetMainboardEnable(bool enable) override;
+        virtual void ReinitializeSensors() override;
 
     private:
         bool GetHardwareTemperature(IHardware^ hardware, float& temperature);

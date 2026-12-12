@@ -246,6 +246,7 @@
 #define IDC_OPENHARDWAREMONITOR_LINK    1122
 #define IDC_TINYXML2_LINK               1123
 #define IDC_FORK_LINK                   1124
+#define IDC_REINIT_SENSORS_BUTTON       1125
 #define IDC_GITHUB_RADIO                1126
 #define IDC_GITEE_RADIO                 1127
 #define IDC_MEMORY_DISPLAY_COMBO        1127

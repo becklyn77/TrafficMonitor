@@ -136,6 +136,30 @@ namespace OpenHardwareMonitorApi
         MonitorGlobal::Instance()->computer->IsMotherboardEnabled = enable;
     }
 
+    void COpenHardwareMonitor::ReinitializeSensors()
+    {
+        // 关闭并重新打开计算机，强制重新初始化所有传感器
+        // 用于修复 AMD Ryzen SMU 传感器返回 0 的问题
+        try
+        {
+            MonitorGlobal::Instance()->computer->Close();
+            MonitorGlobal::Instance()->computer->Open();
+
+            // 清除功率缓存，强制重新读取
+            m_cpu_power = -1;
+            m_gpu_power = -1;
+            m_cpu_power_last_valid = -1;
+            m_gpu_power_last_valid = -1;
+
+            // 立即读取一次硬件信息
+            GetHardwareInfo();
+        }
+        catch (System::Exception^ e)
+        {
+            error_message = ClrStringToStdWstring(e->Message);
+        }
+    }
+
     bool COpenHardwareMonitor::GetCPUFreq(IHardware^ hardware, float& freq) {
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {

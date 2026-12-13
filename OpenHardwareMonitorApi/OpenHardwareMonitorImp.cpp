@@ -5,6 +5,7 @@
 #include "OpenHardwareMonitorImp.h"
 #include <vector>
 #include <fstream>
+#include <sstream>
 #include <ctime>
 #include <iomanip>
 

@@ -4,10 +4,37 @@
 
 #include "OpenHardwareMonitorImp.h"
 #include <vector>
+#include <fstream>
+#include <ctime>
+#include <iomanip>
 
 namespace OpenHardwareMonitorApi
 {
     static std::wstring error_message;
+
+    // 简单的日志函数，写入到 OpenHardwareMonitorApi.log
+    static void WriteLog(const std::wstring& msg)
+    {
+        try
+        {
+            // 获取当前时间
+            auto now = std::time(nullptr);
+            auto tm = *std::localtime(&now);
+            std::wostringstream oss;
+            oss << std::put_time(&tm, L"%Y-%m-%d %H:%M:%S") << L" " << msg << L"\r\n";
+
+            // 写入日志文件（追加模式）
+            std::wofstream logFile(L"OpenHardwareMonitorApi.log", std::ios::app);
+            if (logFile.is_open())
+            {
+                logFile << oss.str();
+            }
+        }
+        catch (...)
+        {
+            // 日志写入失败，静默处理
+        }
+    }
 
     //将CRL的String类型转换成C++的std::wstring类型
     static std::wstring ClrStringToStdWstring(System::String^ str)
@@ -138,25 +165,31 @@ namespace OpenHardwareMonitorApi
 
     void COpenHardwareMonitor::ReinitializeSensors()
     {
+        WriteLog(L"[Reinit] ReinitializeSensors called");
         // 关闭并重新打开计算机，强制重新初始化所有传感器
         // 用于修复 AMD Ryzen SMU 传感器返回 0 的问题
         try
         {
             MonitorGlobal::Instance()->computer->Close();
+            WriteLog(L"[Reinit] Computer closed");
             MonitorGlobal::Instance()->computer->Open();
+            WriteLog(L"[Reinit] Computer reopened");
 
             // 清除功率缓存，强制重新读取
             m_cpu_power = -1;
             m_gpu_power = -1;
             m_cpu_power_last_valid = -1;
             m_gpu_power_last_valid = -1;
+            WriteLog(L"[Reinit] Power cache cleared");
 
             // 立即读取一次硬件信息
             GetHardwareInfo();
+            WriteLog(L"[Reinit] GetHardwareInfo called, CPU power=" + std::to_wstring(m_cpu_power) + L", GPU power=" + std::to_wstring(m_gpu_power));
         }
         catch (System::Exception^ e)
         {
             error_message = ClrStringToStdWstring(e->Message);
+            WriteLog(L"[Reinit] Exception: " + error_message);
         }
     }
 
@@ -199,6 +232,19 @@ namespace OpenHardwareMonitorApi
         power = -1;
         float firstNonZeroPower = -1;
 
+        // 记录硬件类型
+        std::wstring hwType;
+        switch (hardware->HardwareType)
+        {
+        case HardwareType::Cpu: hwType = L"CPU"; break;
+        case HardwareType::GpuNvidia: hwType = L"GPU_Nvidia"; break;
+        case HardwareType::GpuAmd: hwType = L"GPU_AMD"; break;
+        case HardwareType::GpuIntel: hwType = L"GPU_Intel"; break;
+        default: hwType = L"Unknown"; break;
+        }
+
+        WriteLog(L"[Power] Scanning sensors for " + hwType);
+
         // 第一遍：找到所有功率传感器，优先选择 Package 类型的汇总值
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
@@ -206,6 +252,9 @@ namespace OpenHardwareMonitorApi
             {
                 String^ name = hardware->Sensors[i]->Name;
                 float value = Convert::ToSingle(hardware->Sensors[i]->Value);
+                std::wstring nameW = ClrStringToStdWstring(name);
+
+                WriteLog(L"[Power]   Sensor: '" + nameW + L"' = " + std::to_wstring(value) + L"W");
 
                 // 记录第一个非零值
                 if (firstNonZeroPower < 0 && value > 0)
@@ -221,7 +270,12 @@ namespace OpenHardwareMonitorApi
                     if (value > 0)
                     {
                         power = value;
+                        WriteLog(L"[Power]   -> Selected (Package/Total): " + std::to_wstring(power) + L"W");
                         return true;
+                    }
+                    else
+                    {
+                        WriteLog(L"[Power]   -> Package sensor found but value is 0, skipping");
                     }
                 }
             }
@@ -231,6 +285,7 @@ namespace OpenHardwareMonitorApi
         if (power < 0 && firstNonZeroPower > 0)
         {
             power = firstNonZeroPower;
+            WriteLog(L"[Power]   -> Selected (first non-zero): " + std::to_wstring(power) + L"W");
             return true;
         }
 
@@ -240,16 +295,20 @@ namespace OpenHardwareMonitorApi
             if (hardware->Sensors[i]->SensorType == SensorType::Power)
             {
                 power = Convert::ToSingle(hardware->Sensors[i]->Value);
+                WriteLog(L"[Power]   -> Selected (first sensor, may be 0): " + std::to_wstring(power) + L"W");
                 return true;
             }
         }
 
         // 如果当前硬件没有功率传感器，在 SubHardware 中寻找
+        WriteLog(L"[Power]   No power sensors found, checking SubHardware...");
         for (int i = 0; i < hardware->SubHardware->Length; i++)
         {
             if (GetHardwarePower(hardware->SubHardware[i], power))
                 return true;
         }
+
+        WriteLog(L"[Power]   No power data available for " + hwType);
         return false;
     }
 
@@ -450,15 +509,22 @@ namespace OpenHardwareMonitorApi
                     {
                         float power = -1;
                         GetHardwarePower(computer->Hardware[i], power);
+                        WriteLog(L"[HW] CPU power read: " + std::to_wstring(power) + L"W, cache: " + std::to_wstring(m_cpu_power_last_valid) + L"W");
                         //AMD Ryzen SMU传感器可能返回0，缓存最后一次有效读数
                         if (power > 0)
                         {
                             m_cpu_power = power;
                             m_cpu_power_last_valid = power;
+                            WriteLog(L"[HW] CPU power updated to " + std::to_wstring(m_cpu_power) + L"W");
                         }
                         else if (m_cpu_power_last_valid > 0)
                         {
                             m_cpu_power = m_cpu_power_last_valid;
+                            WriteLog(L"[HW] CPU power using cache: " + std::to_wstring(m_cpu_power) + L"W");
+                        }
+                        else
+                        {
+                            WriteLog(L"[HW] CPU power not available (0 and no cache)");
                         }
                     }
                     break;
@@ -471,14 +537,21 @@ namespace OpenHardwareMonitorApi
                     {
                         float power = -1;
                         GetHardwarePower(computer->Hardware[i], power);
+                        WriteLog(L"[HW] GPU(Nvidia) power read: " + std::to_wstring(power) + L"W, cache: " + std::to_wstring(m_gpu_power_last_valid) + L"W");
                         if (power > 0)
                         {
                             m_gpu_power = power;
                             m_gpu_power_last_valid = power;
+                            WriteLog(L"[HW] GPU(Nvidia) power updated to " + std::to_wstring(m_gpu_power) + L"W");
                         }
                         else if (m_gpu_power_last_valid > 0)
                         {
                             m_gpu_power = m_gpu_power_last_valid;
+                            WriteLog(L"[HW] GPU(Nvidia) power using cache: " + std::to_wstring(m_gpu_power) + L"W");
+                        }
+                        else
+                        {
+                            WriteLog(L"[HW] GPU(Nvidia) power not available (0 and no cache)");
                         }
                     }
                     break;
@@ -491,14 +564,21 @@ namespace OpenHardwareMonitorApi
                     {
                         float power = -1;
                         GetHardwarePower(computer->Hardware[i], power);
+                        WriteLog(L"[HW] GPU(AMD) power read: " + std::to_wstring(power) + L"W, cache: " + std::to_wstring(m_gpu_power_last_valid) + L"W");
                         if (power > 0)
                         {
                             m_gpu_power = power;
                             m_gpu_power_last_valid = power;
+                            WriteLog(L"[HW] GPU(AMD) power updated to " + std::to_wstring(m_gpu_power) + L"W");
                         }
                         else if (m_gpu_power_last_valid > 0)
                         {
                             m_gpu_power = m_gpu_power_last_valid;
+                            WriteLog(L"[HW] GPU(AMD) power using cache: " + std::to_wstring(m_gpu_power) + L"W");
+                        }
+                        else
+                        {
+                            WriteLog(L"[HW] GPU(AMD) power not available (0 and no cache)");
                         }
                     }
                     break;
@@ -511,14 +591,21 @@ namespace OpenHardwareMonitorApi
                     {
                         float power = -1;
                         GetHardwarePower(computer->Hardware[i], power);
+                        WriteLog(L"[HW] GPU(Intel) power read: " + std::to_wstring(power) + L"W, cache: " + std::to_wstring(m_gpu_power_last_valid) + L"W");
                         if (power > 0)
                         {
                             m_gpu_power = power;
                             m_gpu_power_last_valid = power;
+                            WriteLog(L"[HW] GPU(Intel) power updated to " + std::to_wstring(m_gpu_power) + L"W");
                         }
                         else if (m_gpu_power_last_valid > 0)
                         {
                             m_gpu_power = m_gpu_power_last_valid;
+                            WriteLog(L"[HW] GPU(Intel) power using cache: " + std::to_wstring(m_gpu_power) + L"W");
+                        }
+                        else
+                        {
+                            WriteLog(L"[HW] GPU(Intel) power not available (0 and no cache)");
                         }
                     }
                     break;

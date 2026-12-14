@@ -5,6 +5,9 @@ on:
     branches-ignore: [master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   x64:
     # windows-latest (2025) 起不再预装 MFC，先固定到 2022。
@@ -12,13 +15,15 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Fetch all history for version tagging
 
       - uses: microsoft/setup-msbuild@v2
 
-      - name: Increment version
+      - name: Increment version and create branch
         shell: pwsh
         run: |
-          # Auto-increment patch version for this build only (don't push back to repo)
+          # Auto-increment patch version
           $versionFile = "version.txt"
           $stdafxFile = "TrafficMonitor/stdafx.h"
 
@@ -29,28 +34,40 @@ jobs:
           $patch = [int]$parts[2] + 1
 
           $newVersion = "$major.$minor.$patch"
-          Write-Host "Build version: $currentVersion -> $newVersion"
+          Write-Host "Version: $currentVersion -> $newVersion"
 
-          # Update stdafx.h for this build only
+          # Update version.txt
+          Set-Content -Path $versionFile -Value $newVersion -NoNewline
+
+          # Update stdafx.h
           $content = Get-Content $stdafxFile -Raw -Encoding UTF8
           $content = $content -replace '#define VERSION L"[^"]*"', "#define VERSION L`"$newVersion`""
           Set-Content -Path $stdafxFile -Value $content -Encoding UTF8 -NoNewline
 
-          # Note: We don't commit/push back to keep the workflow simple
-          # The version.txt in repo stays at the base version, each build increments locally
+          # Configure git
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # Create version branch and tag
+          $branchName = "v$newVersion"
+          git checkout -b $branchName
+          git add $versionFile $stdafxFile
+          git commit -m "ci: auto-increment version to $newVersion"
+          git tag -a "v$newVersion" -m "Version $newVersion"
+          git push origin $branchName --tags
+
+          # Save version for later steps (using GitHub Actions output syntax)
+          Write-Output "version=$newVersion" >> $env:GITHUB_OUTPUT
+          Write-Output "branch=$branchName" >> $env:GITHUB_OUTPUT
+        id: version
 
       - name: Build (Release, x64)
         run: msbuild TrafficMonitor.sln -p:configuration=Release -p:platform=x64 -p:platformToolset=v143
 
-      - name: Compute sanitized artifact name
-        id: name
-        shell: bash
-        run: echo "value=TrafficMonitor-x64-${GITHUB_REF_NAME//\//-}" >> $GITHUB_OUTPUT
-
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.name.outputs.value }}
+          name: TrafficMonitor-x64-${{ steps.version.outputs.branch }}
           path: |
             Bin/x64/Release/TrafficMonitor.exe
             Bin/x64/Release/*.dll

@@ -642,14 +642,6 @@ namespace OpenHardwareMonitorApi
                         }
                     }
                     break;
-                            else
-                            {
-                                m_gpu_power = 0;
-                                WriteLog(L"[HW] GPU(Intel) power showing 0 (zero_count: " + std::to_wstring(m_gpu_power_zero_count) + L")");
-                            }
-                        }
-                    }
-                    break;
                 case HardwareType::Storage:
                 {
                     float cur_hdd_temperature = -1;

@@ -48,17 +48,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # Create version branch and tag
-          $branchName = "v$newVersion"
-          git checkout -b $branchName
+          # Create version tag (stay on current branch, just tag the commit)
+          $tagName = "v$newVersion"
           git add $versionFile $stdafxFile
-          git commit -m "ci: auto-increment version to $newVersion"
-          git tag -a "v$newVersion" -m "Version $newVersion"
-          git push origin $branchName --tags
+          git commit -m "ci: auto-increment version to $newVersion" || echo "No version changes to commit"
+          git tag -a $tagName -m "Version $newVersion"
+          git push origin $tagName
 
           # Save version for later steps (using GitHub Actions output syntax)
           Write-Output "version=$newVersion" >> $env:GITHUB_OUTPUT
-          Write-Output "branch=$branchName" >> $env:GITHUB_OUTPUT
+          Write-Output "tag=$tagName" >> $env:GITHUB_OUTPUT
         id: version
 
       - name: Build (Release, x64)
@@ -67,7 +66,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TrafficMonitor-x64-${{ steps.version.outputs.branch }}
+          name: TrafficMonitor-x64-${{ steps.version.outputs.tag }}
           path: |
             Bin/x64/Release/TrafficMonitor.exe
             Bin/x64/Release/*.dll

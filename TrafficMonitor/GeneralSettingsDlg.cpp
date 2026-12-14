@@ -57,6 +57,7 @@ void CGeneralSettingsDlg::SetControlMouseWheelEnable(bool enable)
     m_mbd_temp_tip_edit.SetMouseWheelEnable(enable);
     m_hard_disk_combo.SetMouseWheelEnable(enable);
     m_disk_speed_disk_combo.SetMouseWheelEnable(enable);
+    m_log_level_combo.SetMouseWheelEnable(enable);
     m_select_cpu_combo.SetMouseWheelEnable(enable);
 }
 
@@ -123,6 +124,10 @@ bool CGeneralSettingsDlg::InitializeControls()
     });
     RepositionTextBasedControls({
         { CtrlTextInfo::L1, IDC_REINIT_SENSORS_BUTTON, CtrlTextInfo::W32 },
+    });
+    RepositionTextBasedControls({
+        { CtrlTextInfo::L1, IDC_LOG_LEVEL_STATIC },
+        { CtrlTextInfo::C0, IDC_LOG_LEVEL_COMBO },
     });
 
     RepositionTextBasedControls({
@@ -202,6 +207,7 @@ void CGeneralSettingsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_SELECT_HARD_DISK_COMBO, m_hard_disk_combo);
     DDX_Control(pDX, IDC_DISK_SPEED_DISK_COMBO, m_disk_speed_disk_combo);
     DDX_Control(pDX, IDC_SELECT_CPU_COMBO, m_select_cpu_combo);
+    DDX_Control(pDX, IDC_LOG_LEVEL_COMBO, m_log_level_combo);
     DDX_Control(pDX, IDC_REINIT_SENSORS_BUTTON, m_reinit_sensors_btn);
     DDX_Control(pDX, IDC_PLUGIN_MANAGE_BUTTON, m_plugin_manager_btn);
     DDX_Control(pDX, IDC_SELECT_CONNECTIONS_BUTTON, m_select_connection_btn);
@@ -249,6 +255,7 @@ BEGIN_MESSAGE_MAP(CGeneralSettingsDlg, CTabDlg)
     ON_CBN_SELCHANGE(IDC_SELECT_HARD_DISK_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeSelectHardDiskCombo)
     ON_CBN_SELCHANGE(IDC_DISK_SPEED_DISK_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeDiskSpeedDiskCombo)
     ON_BN_CLICKED(IDC_REINIT_SENSORS_BUTTON, &CGeneralSettingsDlg::OnBnClickedReinitSensorsButton)
+    ON_CBN_SELCHANGE(IDC_LOG_LEVEL_COMBO, &CGeneralSettingsDlg::OnCbnSelchangeLogLevelCombo)
     ON_BN_CLICKED(IDC_CPU_CHECK, &CGeneralSettingsDlg::OnBnClickedCpuCheck)
     ON_BN_CLICKED(IDC_GPU_CHECK, &CGeneralSettingsDlg::OnBnClickedGpuCheck)
     ON_BN_CLICKED(IDC_HDD_CHECK, &CGeneralSettingsDlg::OnBnClickedHddCheck)
@@ -423,6 +430,12 @@ BOOL CGeneralSettingsDlg::OnInitDialog()
         m_disk_speed_disk_combo.EnableWindow(disk_speed_helper.IsAvailable());
         EnableDlgCtrl(IDC_DISK_SPEED_DISK_STATIC, disk_speed_helper.IsAvailable());
     }
+
+    //初始化“日志级别”下拉列表
+    m_log_level_combo.AddString(_T("关闭"));
+    m_log_level_combo.AddString(_T("Error"));
+    m_log_level_combo.AddString(_T("Debug"));
+    m_log_level_combo.SetCurSel(m_data.log_level);
 #ifndef WITHOUT_TEMPERATURE
     //初始化硬件监控Check box
     CheckDlgButton(IDC_CPU_CHECK, m_data.IsHardwareEnable(HI_CPU));
@@ -778,6 +791,21 @@ void CGeneralSettingsDlg::OnBnClickedReinitSensorsButton()
     else
     {
         AfxMessageBox(_T("硬件监控未启用。\n请先在\"硬件监控\"区域勾选 CPU 或显卡。"), MB_ICONWARNING | MB_OK);
+    }
+}
+
+
+void CGeneralSettingsDlg::OnCbnSelchangeLogLevelCombo()
+{
+    int index = m_log_level_combo.GetCurSel();
+    if (index >= 0 && index <= 2)
+    {
+        m_data.log_level = index;
+        // 立即应用日志级别
+        if (theApp.m_pMonitor != nullptr)
+        {
+            theApp.m_pMonitor->SetLogLevel(index);
+        }
     }
 }
 

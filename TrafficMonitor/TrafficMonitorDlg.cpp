@@ -794,6 +794,12 @@ void CTrafficMonitorDlg::ApplySettings(COptionsDlg& optionsDlg)
     theApp.m_general_data = optionsDlg.m_tab3_dlg.m_data;
     theApp.SendSettingsToPlugin();
 
+    // 应用日志级别
+    if (theApp.m_pMonitor != nullptr)
+    {
+        theApp.m_pMonitor->SetLogLevel(theApp.m_general_data.log_level);
+    }
+
     CGeneralSettingsDlg::CheckTaskbarDisplayItem();
 
     SetTextFont();

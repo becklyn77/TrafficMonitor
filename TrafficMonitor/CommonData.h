@@ -393,6 +393,7 @@ struct GeneralSettingData
     //而磁盘速度只有PDH一个数据源，混用会导致两者互相覆盖。
     std::wstring disk_speed_disk_name{ L"_Total" };
     std::wstring cpu_core_name;         //要监控的CPU核心的名称
+    int log_level{ 2 };                 //日志级别：0=关闭，1=Error，2=Debug
 
     unsigned int hardware_monitor_item{};   //要监控哪些硬件
     bool IsHardwareEnable(HardwareItem item_type) const

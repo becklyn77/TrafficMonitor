@@ -51,6 +51,7 @@ protected:
     CComboBox2 m_hard_disk_combo;
     CComboBox2 m_disk_speed_disk_combo;     //选择监控读写速度的磁盘
     CComboBox2 m_select_cpu_combo;
+    CComboBox2 m_log_level_combo;     // 日志级别选择
     CButton m_plugin_manager_btn;
     CButton m_select_connection_btn;
     CButton m_reinit_sensors_btn;     // 重新初始化传感器按钮
@@ -98,6 +99,7 @@ public:
     afx_msg void OnCbnSelchangeSelectHardDiskCombo();
     afx_msg void OnCbnSelchangeDiskSpeedDiskCombo();
     afx_msg void OnBnClickedReinitSensorsButton();
+    afx_msg void OnCbnSelchangeLogLevelCombo();
     afx_msg void OnBnClickedCpuCheck();
     afx_msg void OnBnClickedGpuCheck();
     afx_msg void OnBnClickedHddCheck();

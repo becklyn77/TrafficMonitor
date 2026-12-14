@@ -79,6 +79,7 @@ void CTrafficMonitorApp::LoadConfig()
         m_general_data.monitor_time_span = 1000;
     m_general_data.hard_disk_name = ini.GetString(L"general", L"hard_disk_name", L"");
     m_general_data.disk_speed_disk_name = ini.GetString(L"general", L"disk_speed_disk_name", L"_Total");
+    m_general_data.log_level = ini.GetInt(L"general", L"log_level", 2);
     m_general_data.cpu_core_name = ini.GetString(L"general", L"cpu_core_name", L"Core Average");
     m_general_data.hardware_monitor_item = ini.GetInt(L"general", L"hardware_monitor_item", 0);
     std::vector<std::wstring> connections_hide;
@@ -303,6 +304,7 @@ void CTrafficMonitorApp::SaveConfig()
     ini.WriteInt(L"general", L"monitor_time_span", m_general_data.monitor_time_span);
     ini.WriteString(L"general", L"hard_disk_name", m_general_data.hard_disk_name);
     ini.WriteString(L"general", L"disk_speed_disk_name", m_general_data.disk_speed_disk_name);
+    ini.WriteInt(L"general", L"log_level", m_general_data.log_level);
     ini.WriteString(L"general", L"cpu_core_name", m_general_data.cpu_core_name);
     ini.WriteInt(L"general", L"hardware_monitor_item", m_general_data.hardware_monitor_item);
     ini.WriteStringList(L"general", L"connections_hide", m_general_data.connections_hide.ToVector());
@@ -630,6 +632,11 @@ UINT CTrafficMonitorApp::InitOpenHardwareMonitorLibThreadFunc(LPVOID lpParam)
     if (theApp.m_pMonitor == nullptr)
     {
         AfxMessageBox(OpenHardwareMonitorApi::GetErrorMessage().c_str(), MB_ICONERROR | MB_OK);
+    }
+    else
+    {
+        // 设置日志级别
+        theApp.m_pMonitor->SetLogLevel(theApp.m_general_data.log_level);
     }
     //设置硬件监控的启用状态
     theApp.UpdateOpenHardwareMonitorEnableState();

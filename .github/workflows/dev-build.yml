@@ -15,6 +15,35 @@ jobs:
 
       - uses: microsoft/setup-msbuild@v2
 
+      - name: Increment version
+        shell: pwsh
+        run: |
+          # Auto-increment patch version
+          $versionFile = "version.txt"
+          $stdafxFile = "TrafficMonitor/stdafx.h"
+
+          $currentVersion = (Get-Content $versionFile -Raw).Trim()
+          $parts = $currentVersion -split '\.'
+          $major = [int]$parts[0]
+          $minor = [int]$parts[1]
+          $patch = [int]$parts[2] + 1
+
+          $newVersion = "$major.$minor.$patch"
+          Write-Host "Version: $currentVersion -> $newVersion"
+
+          Set-Content -Path $versionFile -Value $newVersion -NoNewline
+
+          $content = Get-Content $stdafxFile -Raw -Encoding UTF8
+          $content = $content -replace '#define VERSION L"[^"]*"', "#define VERSION L`"$newVersion`""
+          Set-Content -Path $stdafxFile -Value $content -Encoding UTF8 -NoNewline
+
+          # Commit version change
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add $versionFile $stdafxFile
+          git commit -m "ci: auto-increment version to $newVersion" || echo "No changes to commit"
+          git push || echo "Push failed (may be expected for PR builds)"
+
       - name: Build (Release, x64)
         run: msbuild TrafficMonitor.sln -p:configuration=Release -p:platform=x64 -p:platformToolset=v143
 

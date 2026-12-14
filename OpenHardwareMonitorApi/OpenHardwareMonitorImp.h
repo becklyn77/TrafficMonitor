@@ -63,8 +63,10 @@ namespace OpenHardwareMonitorApi {
         float m_cpu_usage{};
         float m_cpu_power{};
         float m_gpu_power{};
-        float m_cpu_power_last_valid{};   //缓存最后一次有效的CPU功率读数（AMD SMU传感器可能间歇性返回0）
+        float m_cpu_power_last_valid{};   //缓存最后一次有效的CPU功率读数
         float m_gpu_power_last_valid{};   //缓存最后一次有效的GPU功率读数
+        int m_cpu_power_zero_count{};     //CPU功率连续返回0的次数
+        int m_gpu_power_zero_count{};     //GPU功率连续返回0的次数
         std::map<std::wstring, float> m_all_hdd_temperature;
         std::map<std::wstring, float> m_all_cpu_temperature;
         std::map<std::wstring, float> m_all_cpu_clock;

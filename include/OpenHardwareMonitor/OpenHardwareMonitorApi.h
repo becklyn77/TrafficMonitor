@@ -30,6 +30,9 @@ namespace OpenHardwareMonitorApi
 
         // 重新初始化传感器（用于修复 AMD SMU 传感器返回 0 的问题）
         virtual void ReinitializeSensors() = 0;
+
+        // 设置日志级别（0=关闭，1=Error，2=Debug）
+        virtual void SetLogLevel(int level) = 0;
     };
 
     OPENHARDWAREMONITOR_API std::shared_ptr<IOpenHardwareMonitor> CreateInstance();

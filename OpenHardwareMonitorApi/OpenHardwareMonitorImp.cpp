@@ -571,31 +571,30 @@ namespace OpenHardwareMonitorApi
                         GetHardwareTemperature(computer->Hardware[i], m_gpu_nvidia_temperature);
                     if (m_gpu_nvidia_usage < 0)
                         GetGpuUsage(computer->Hardware[i], m_gpu_nvidia_usage);
-                    if (m_gpu_power < 0)
+                    // NVIDIA 独显优先读取功率（不受 m_gpu_power 是否已赋值影响）
                     {
                         float power = -1;
                         GetHardwarePower(computer->Hardware[i], power);
-                        WriteLog(L"[HW] GPU(Nvidia) power read: " + std::to_wstring(power) + L"W, cache: " + std::to_wstring(m_gpu_power_last_valid) + L"W, zero_count: " + std::to_wstring(m_gpu_power_zero_count));
+                        WriteLog(L"[HW] GPU(Nvidia) power read: " + std::to_wstring(power) + L"W");
 
                         if (power > 0.5)
                         {
-                            m_gpu_power = power;
+                            m_gpu_power = power;  // 直接覆盖，独显优先
                             m_gpu_power_last_valid = power;
                             m_gpu_power_zero_count = 0;
                             WriteLog(L"[HW] GPU(Nvidia) power updated to " + std::to_wstring(m_gpu_power) + L"W");
                         }
-                        else
+                        else if (m_gpu_power <= 0.5)  // 只有当前没有有效值时才用缓存
                         {
                             m_gpu_power_zero_count++;
                             if (m_gpu_power_zero_count >= 5 && m_gpu_power_last_valid > 0)
                             {
                                 m_gpu_power = m_gpu_power_last_valid;
-                                WriteLog(L"[HW] GPU(Nvidia) power using cache (5 consecutive zeros): " + std::to_wstring(m_gpu_power) + L"W");
+                                WriteLog(L"[HW] GPU(Nvidia) power using cache: " + std::to_wstring(m_gpu_power) + L"W");
                             }
                             else
                             {
                                 m_gpu_power = 0;
-                                WriteLog(L"[HW] GPU(Nvidia) power showing 0 (zero_count: " + std::to_wstring(m_gpu_power_zero_count) + L")");
                             }
                         }
                     }
@@ -605,31 +604,19 @@ namespace OpenHardwareMonitorApi
                         GetHardwareTemperature(computer->Hardware[i], m_gpu_ati_temperature);
                     if (m_gpu_ati_usage < 0)
                         GetGpuUsage(computer->Hardware[i], m_gpu_ati_usage);
-                    if (m_gpu_power < 0)
+                    // AMD 核显不读取功率（避免覆盖 NVIDIA 独显的功率值）
+                    // 只有在没有 NVIDIA 独显时才考虑 AMD GPU 功率
+                    if (m_gpu_nvidia_usage < 0 && m_gpu_ati_usage < 0 && m_gpu_intel_usage < 0)
                     {
-                        float power = -1;
-                        GetHardwarePower(computer->Hardware[i], power);
-                        WriteLog(L"[HW] GPU(AMD) power read: " + std::to_wstring(power) + L"W, cache: " + std::to_wstring(m_gpu_power_last_valid) + L"W, zero_count: " + std::to_wstring(m_gpu_power_zero_count));
-
-                        if (power > 0.5)
+                        // 没有检测到任何独显，才读核显功率
+                        if (m_gpu_power < 0)
                         {
-                            m_gpu_power = power;
-                            m_gpu_power_last_valid = power;
-                            m_gpu_power_zero_count = 0;
-                            WriteLog(L"[HW] GPU(AMD) power updated to " + std::to_wstring(m_gpu_power) + L"W");
-                        }
-                        else
-                        {
-                            m_gpu_power_zero_count++;
-                            if (m_gpu_power_zero_count >= 5 && m_gpu_power_last_valid > 0)
+                            float power = -1;
+                            GetHardwarePower(computer->Hardware[i], power);
+                            if (power > 0.5)
                             {
-                                m_gpu_power = m_gpu_power_last_valid;
-                                WriteLog(L"[HW] GPU(AMD) power using cache (5 consecutive zeros): " + std::to_wstring(m_gpu_power) + L"W");
-                            }
-                            else
-                            {
-                                m_gpu_power = 0;
-                                WriteLog(L"[HW] GPU(AMD) power showing 0 (zero_count: " + std::to_wstring(m_gpu_power_zero_count) + L")");
+                                m_gpu_power = power;
+                                m_gpu_power_last_valid = power;
                             }
                         }
                     }
@@ -639,27 +626,22 @@ namespace OpenHardwareMonitorApi
                         GetHardwareTemperature(computer->Hardware[i], m_gpu_intel_temperature);
                     if (m_gpu_intel_usage < 0)
                         GetGpuUsage(computer->Hardware[i], m_gpu_intel_usage);
-                    if (m_gpu_power < 0)
+                    // Intel 核显不读取功率（避免覆盖独显的功率值）
+                    // 只有在没有独显时才考虑核显功率
+                    if (m_gpu_nvidia_usage < 0 && m_gpu_ati_usage < 0 && m_gpu_intel_usage < 0)
                     {
-                        float power = -1;
-                        GetHardwarePower(computer->Hardware[i], power);
-                        WriteLog(L"[HW] GPU(Intel) power read: " + std::to_wstring(power) + L"W, cache: " + std::to_wstring(m_gpu_power_last_valid) + L"W, zero_count: " + std::to_wstring(m_gpu_power_zero_count));
-
-                        if (power > 0.5)
+                        if (m_gpu_power < 0)
                         {
-                            m_gpu_power = power;
-                            m_gpu_power_last_valid = power;
-                            m_gpu_power_zero_count = 0;
-                            WriteLog(L"[HW] GPU(Intel) power updated to " + std::to_wstring(m_gpu_power) + L"W");
-                        }
-                        else
-                        {
-                            m_gpu_power_zero_count++;
-                            if (m_gpu_power_zero_count >= 5 && m_gpu_power_last_valid > 0)
+                            float power = -1;
+                            GetHardwarePower(computer->Hardware[i], power);
+                            if (power > 0.5)
                             {
-                                m_gpu_power = m_gpu_power_last_valid;
-                                WriteLog(L"[HW] GPU(Intel) power using cache (5 consecutive zeros): " + std::to_wstring(m_gpu_power) + L"W");
+                                m_gpu_power = power;
+                                m_gpu_power_last_valid = power;
                             }
+                        }
+                    }
+                    break;
                             else
                             {
                                 m_gpu_power = 0;
